@@ -4,3 +4,10 @@ Day2
 Install Express and its TS types
 npm install express
 npm install -D @types/express
+Day3
+TS Interface
+Route Parameter(:id) with multiple reqs
+Check 404 not found error
+Day4
+Create first post request 
+Sending data from Postman and check the status using POST and GET

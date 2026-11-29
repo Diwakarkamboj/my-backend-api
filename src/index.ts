@@ -4,7 +4,7 @@ const app = express();
 const PORT = 3000;
 
 // Incoming JSON requests ko samajhne ke liye
-//app.use(express.json());
+app.use(express.json());
 app.use((req: Request, res: Response, next: NextFunction) => {
   console.log(`New Request: ${req.method} ${req.url}`);
   next();
@@ -70,6 +70,36 @@ app.get("/api/v1/orders/:id", (req: Request, res: Response) => {
   res.status(200).json({ data: foundOrder });
 });
 
+// 5. POST create a new order
+app.post("/api/v1/orders", (req: Request, res: Response) => {
+  const { customerName, item, amount } = req.body;
+
+  // Basic check ki zaroori fields aayi hain ya nahi
+  if (!customerName || !item || typeof amount !== "number") {
+    res.status(400).json({
+      error: "Bad Request",
+      message: "customerName, item, aur numeric amount dena zaroori hai",
+    });
+    return;
+  }
+
+  const newOrder: Order = {
+    id: `ord-${orders.length + 101}`,
+    customerName,
+    item,
+    amount,
+    status: "PENDING",
+  };
+
+  orders.push(newOrder);
+
+  res.status(201).json({
+    message: "Order successfully created",
+    data: newOrder,
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`Server chal raha hai: http://localhost:${PORT}`);
 });
+

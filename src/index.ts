@@ -1,4 +1,5 @@
-import express, { Request, Response, NextFunction } from "express";
+import express, { NextFunction, Request, Response } from "express";
+import { z } from "zod";
 
 const app = express();
 const PORT = 3000;
@@ -19,7 +20,14 @@ interface Order {
   status: "PENDING" | "COMPLETED";
 }
 
-//Temporary dummy data (to be replaced with a database in future)
+// 2. Zod Validation Schema (Strict rules)
+const createOrderSchema = z.object({
+  customerName: z.string().trim().min(2, "Customer name kam se kam 2 characters ka hona chahiye"),
+  item: z.string().trim().min(2, "Item name kam se kam 2 characters ka hona chahiye"),
+  amount: z.number().positive("Amount 0 se bada hona chahiye"),
+});
+
+// 3. Temporary dummy data
 const orders: Order[] = [
   {
     id: "ord-101",
@@ -30,7 +38,7 @@ const orders: Order[] = [
   },
   {
     id: "ord-102",
-    customerName: "John Doe",
+    customerName: "Harry",
     item: "4K Monitor",
     amount: 450,
     status: "PENDING",
@@ -46,7 +54,7 @@ app.get("/health", (req: Request, res: Response) => {
   });
 });
 
-// 3. GET all orders
+// GET all orders
 app.get("/api/v1/orders", (req: Request, res: Response) => {
   res.status(200).json({
     count: orders.length,
@@ -54,7 +62,7 @@ app.get("/api/v1/orders", (req: Request, res: Response) => {
   });
 });
 
-// 4. GET single order by ID
+// GET single order by ID
 app.get("/api/v1/orders/:id", (req: Request, res: Response) => {
   const orderId = req.params.id;
   const foundOrder = orders.find((order) => order.id === orderId);
@@ -70,18 +78,22 @@ app.get("/api/v1/orders/:id", (req: Request, res: Response) => {
   res.status(200).json({ data: foundOrder });
 });
 
-// 5. POST create a new order
+// POST create a new order (with Zod validation)
 app.post("/api/v1/orders", (req: Request, res: Response) => {
-  const { customerName, item, amount } = req.body;
+  const validation = createOrderSchema.safeParse(req.body);
 
-  // Basic check ki zaroori fields aayi hain ya nahi
-  if (!customerName || !item || typeof amount !== "number") {
+  if (!validation.success) {
     res.status(400).json({
-      error: "Bad Request",
-      message: "customerName, item, aur numeric amount dena zaroori hai",
+      error: "Validation Failed",
+      details: validation.error.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      })),
     });
     return;
   }
+
+  const { customerName, item, amount } = validation.data;
 
   const newOrder: Order = {
     id: `ord-${orders.length + 101}`,
@@ -99,7 +111,23 @@ app.post("/api/v1/orders", (req: Request, res: Response) => {
   });
 });
 
+// 4. Clean JSON Error Handler (Broken JSON syntax par HTML stack trace rokne ke liye)
+app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+  if (err instanceof SyntaxError && "body" in err) {
+    res.status(400).json({
+      error: "Invalid JSON",
+      message: "Request body mein JSON syntax galat hai",
+    });
+    return;
+  }
+
+  res.status(500).json({
+    error: "Internal Server Error",
+    message: "Server par kuch gadbad ho gayi",
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`Server chal raha hai: http://localhost:${PORT}`);
 });
-
+	

@@ -11,3 +11,6 @@ Check 404 not found error
 Day4
 Create first post request 
 Sending data from Postman and check the status using POST and GET
+Day5
+Added Zod input validation
+Adding clean JSON error Hadling

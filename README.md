@@ -14,3 +14,6 @@ Sending data from Postman and check the status using POST and GET
 Day5
 Added Zod input validation
 Adding clean JSON error Hadling
+Day6
+Adding PostgreSQL database
+Test in Dbeaver that PostgreSQL is Connected

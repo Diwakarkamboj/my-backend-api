@@ -17,3 +17,5 @@ Adding clean JSON error Hadling
 Day6
 Adding PostgreSQL database
 Test in Dbeaver that PostgreSQL is Connected
+Day7
+Adding Prisma ORM to setup DB tables

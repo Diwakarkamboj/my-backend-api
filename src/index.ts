@@ -1,5 +1,7 @@
+import "dotenv"
 import express, { NextFunction, Request, Response } from "express";
 import { z } from "zod";
+import { prisma } from "./db.js";
 
 const app = express();
 const PORT = 3000;
@@ -79,7 +81,7 @@ app.get("/api/v1/orders/:id", (req: Request, res: Response) => {
 });
 
 // POST create a new order (with Zod validation)
-app.post("/api/v1/orders", (req: Request, res: Response) => {
+app.post("/api/v1/orders",async (req: Request, res: Response) => {
   const validation = createOrderSchema.safeParse(req.body);
 
   if (!validation.success) {
@@ -95,18 +97,17 @@ app.post("/api/v1/orders", (req: Request, res: Response) => {
 
   const { customerName, item, amount } = validation.data;
 
-  const newOrder: Order = {
-    id: `ord-${orders.length + 101}`,
-    customerName,
-    item,
-    amount,
-    status: "PENDING",
-  };
-
-  orders.push(newOrder);
+  //send the new order to the database using Prisma
+  const newOrder = await prisma.order.create({
+    data: {
+      customerName,
+      item,
+      amount,
+    },
+  });
 
   res.status(201).json({
-    message: "Order successfully created",
+    message: "Order saved to PostgreSQL successfully",
     data: newOrder,
   });
 });

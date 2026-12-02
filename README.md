@@ -19,3 +19,4 @@ Adding PostgreSQL database
 Test in Dbeaver that PostgreSQL is Connected
 Day7
 Adding Prisma ORM to setup DB tables
+Added dotenv to connect DB and Prisma

@@ -21,4 +21,4 @@ Day7
 Adding Prisma ORM to setup DB tables
 Added dotenv to connect DB and Prisma
 Day 8
-After DB connection checked POST,GET requests and its respose
+Connected POST and GET endpoints and checked its respose

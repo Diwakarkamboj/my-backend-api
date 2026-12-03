@@ -29,23 +29,7 @@ const createOrderSchema = z.object({
   amount: z.number().positive("Amount 0 se bada hona chahiye"),
 });
 
-// 3. Temporary dummy data
-const orders: Order[] = [
-  {
-    id: "ord-101",
-    customerName: "Diwakar",
-    item: "Mechanical Keyboard",
-    amount: 180,
-    status: "COMPLETED",
-  },
-  {
-    id: "ord-102",
-    customerName: "Harry",
-    item: "4K Monitor",
-    amount: 450,
-    status: "PENDING",
-  },
-];
+// 3. Temporary dummy data Removed
 
 // Health check endpoint
 app.get("/health", (req: Request, res: Response) => {
@@ -56,19 +40,29 @@ app.get("/health", (req: Request, res: Response) => {
   });
 });
 
-// GET all orders
-app.get("/api/v1/orders", (req: Request, res: Response) => {
+// GET all orders 
+app.get("/api/v1/orders", async (req: Request, res: Response) => {
+
+  const allOrders = await prisma.order.findMany({
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+
   res.status(200).json({
-    count: orders.length,
-    data: orders,
+    count: allOrders.length,
+    data: allOrders,
   });
 });
 
-// GET single order by ID
-app.get("/api/v1/orders/:id", (req: Request, res: Response) => {
-  const orderId = req.params.id;
-  const foundOrder = orders.find((order) => order.id === orderId);
-
+// GET single order by UUID
+app.get("/api/v1/orders/:id", async (req: Request, res: Response) => {
+  const orderId = String(req.params.id);
+  const foundOrder = await prisma.order.findUnique({
+    where: {
+      id: orderId,
+    },
+  });
   if (!foundOrder) {
     res.status(404).json({
       error: "Order not found",

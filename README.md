@@ -25,3 +25,4 @@ Connected POST and GET endpoints and checked its respose
 Complete CRUD with PATCH, DELETE, and 409 duplicate check"
 Day9
 Added .dockerignore, production build scripts, and Dockerfile
+Created docker image and moved local API into container

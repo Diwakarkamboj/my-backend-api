@@ -22,3 +22,6 @@ Adding Prisma ORM to setup DB tables
 Added dotenv to connect DB and Prisma
 Day 8
 Connected POST and GET endpoints and checked its respose
+Complete CRUD with PATCH, DELETE, and 409 duplicate check"
+Day9
+Added .dockerignore, production build scripts, and Dockerfile

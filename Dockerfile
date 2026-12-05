@@ -1,30 +1,45 @@
-# 1. Lightweight Node.js 20 Linux base image
-FROM node:20-alpine
+# ==========================================
+# STAGE 1: Builder (Compile TS + Prisma)
+# ==========================================
+FROM node:20-alpine AS builder
 
-# 2. For Prisma engine install OpenSSL
 RUN apk add --no-cache openssl
 
-# 3. Set app folder inside container
 WORKDIR /app
 
-# 4. Firstly copy the package files(For Docker layer caching)
 COPY package*.json ./
-
-# 5. Clean production/build dependencies install 
 RUN npm ci
 
-# 6. Prisma schema copy and then Prisma Client generate 
 COPY prisma ./prisma/
 RUN npx prisma generate
 
-# 7. Baaki saara source code copy karo
 COPY . .
-
-# 8. TypeScript ko JavaScript (dist/) mein compile karo
 RUN npm run build
 
-# 9. Container port 3000 expose karega
+# Dev dependencies (typescript, tsx, @types/*, prisma CLI) hatao
+RUN npm prune --omit=dev
+
+# ==========================================
+# STAGE 2: Production Runner (Slim & Secure)
+# ==========================================
+FROM node:20-alpine AS runner
+
+# Prisma runtime engine ke liye OpenSSL zaroori hai
+RUN apk add --no-cache openssl
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+# Builder stage se sirf zaroori runtime files copy karo
+COPY --from=builder --chown=node:node /app/package.json ./
+COPY --from=builder --chown=node:node /app/node_modules ./node_modules
+COPY --from=builder --chown=node:node /app/dist ./dist
+COPY --from=builder --chown=node:node /app/prisma ./prisma
+
+# Security: Root ke bajaye non-root 'node' user se run karo
+USER node
+
 EXPOSE 3000
 
-# 10. Container start hote hi compiled server chalao
-CMD ["npm", "start"]
+CMD ["node", "dist/index.js"]

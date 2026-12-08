@@ -28,3 +28,9 @@ Added .dockerignore, production build scripts, and Dockerfile
 Day10
 Multi-stage production Dockerfile with non-root user
 Day11
+Added docker-compose with healthcheck and auto-migrations
+Day12
+The container keeps restarting and the API is down—how would you debug this, step by step?
+docker compose logs api --tail=25
+Wrong Network hostname
+P1000 means a network connection has been established, but the username/password is incorrect; P1001 means the container is unable to reach the DB server (due to an incorrect hostname, wrong port, or because the DB container is down).

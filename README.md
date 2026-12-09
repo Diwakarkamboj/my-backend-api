@@ -37,3 +37,5 @@ P1000 means a network connection has been established, but the username/password
 Day13
 Automated Testing & Poslish
 Vitest aur Supertest install
+Day14
+Added database-backed happy-path CRUD integration tests

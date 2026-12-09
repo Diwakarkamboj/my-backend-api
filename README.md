@@ -34,3 +34,6 @@ The container keeps restarting and the API is down—how would you debug this, s
 docker compose logs api --tail=25
 Wrong Network hostname
 P1000 means a network connection has been established, but the username/password is incorrect; P1001 means the container is unable to reach the DB server (due to an incorrect hostname, wrong port, or because the DB container is down).
+Day13
+Automated Testing & Poslish
+Vitest aur Supertest install

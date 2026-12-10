@@ -39,3 +39,5 @@ Automated Testing & Poslish
 Vitest aur Supertest install
 Day14
 Added database-backed happy-path CRUD integration tests
+Day15
+Handling negative edge cases, to handle server crash

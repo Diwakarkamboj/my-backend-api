@@ -11,6 +11,9 @@ jobs:
     name: TypeScript & Prisma Build Check
     runs-on: ubuntu-latest
 
+    env:
+      DATABASE_URL: postgresql://admin:secretpass@localhost:5432/orders_db?schema=public
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

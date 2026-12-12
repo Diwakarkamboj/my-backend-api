@@ -190,3 +190,12 @@ Day14
 Added database-backed happy-path CRUD integration tests
 Day15
 Handling negative edge cases, to handle server crash
+Day16
+Month 1 Blueprint Recap (Jo Ab Tumhare Portfolio Mein Hai)
+Backend Core: Express + TypeScript (src/app.ts decoupled from src/index.ts), runtime Zod schema validation (400), malformed JSON middleware, aur duplicate PENDING order guardrails (409).
+
+Database Layer: PostgreSQL 17 + Prisma ORM with UUIDs, versioned migrations, aur automated startup prisma migrate deploy.
+
+DevOps & Container Security: Multi-stage Dockerfile (image size 623 MB se 392 MB), non-root node user, .env variable substitution, pg_isready healthchecks, aur P1000 / P1001 container failure troubleshooting.
+
+Quality & Docs: Vitest + Supertest integration suite (12 tests with afterAll DB cleanup), version-controlled Postman collections, aur architecture-first README.md.

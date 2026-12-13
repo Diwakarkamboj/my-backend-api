@@ -7,12 +7,27 @@ on:
     branches: [main]
 
 jobs:
-  typecheck-and-build:
-    name: TypeScript & Prisma Build Check
+  build-and-test:
+    name: Build & Integration Tests (Postgres 17)
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: admin
+          POSTGRES_PASSWORD: secret_pwd
+          POSTGRES_DB: order_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     env:
-      DATABASE_URL: postgresql://admin:secretpass@localhost:5432/orders_db?schema=public
+      DATABASE_URL: postgresql://admin:secret_pwd@localhost:5432/order_db?schema=public
 
     steps:
       - name: Checkout repository
@@ -30,5 +45,11 @@ jobs:
       - name: Generate Prisma Client
         run: npx prisma generate
 
+      - name: Run database migrations
+        run: npx prisma migrate deploy
+
       - name: Compile TypeScript
         run: npm run build
+
+      - name: Run Vitest integration suite
+        run: npm test

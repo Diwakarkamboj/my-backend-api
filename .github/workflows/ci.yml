@@ -15,8 +15,8 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_USER: admin
-          POSTGRES_PASSWORD: secret_pwd
+          POSTGRES_USER: admin1
+          POSTGRES_PASSWORD: ci_test_pwd
           POSTGRES_DB: order_db
         ports:
           - 5432:5432
@@ -27,7 +27,7 @@ jobs:
           --health-retries 5
 
     env:
-      DATABASE_URL: postgresql://admin:secret_pwd@localhost:5432/order_db?schema=public
+      DATABASE_URL: postgresql://admin1:ci_test_pwd@localhost:5432/order_db?schema=public
 
     steps:
       - name: Checkout repository
@@ -53,3 +53,63 @@ jobs:
 
       - name: Run Vitest integration suite
         run: npm test
+
+  docker-build-and-smoke:
+    name: Docker Multi-Stage Build & Smoke Test
+    runs-on: ubuntu-latest
+    needs: build-and-test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build multi-stage Docker image
+        run: docker build -t orders-api:ci .
+
+      - name: Verify non-root container user
+        run: |
+          CONTAINER_USER=$(docker run --rm orders-api:ci whoami)
+          echo "Container running as user: $CONTAINER_USER"
+          test "$CONTAINER_USER" = "node"
+
+      - name: Boot Postgres & API container and run /health smoke test
+        run: |
+          docker network create ci-net
+
+          docker run -d --name ci-postgres --network ci-net \
+            -e POSTGRES_USER=admin1 \
+            -e POSTGRES_PASSWORD=ci_test_pwd \
+            -e POSTGRES_DB=order_db \
+            postgres:17-alpine
+
+          for i in $(seq 1 15); do
+            if docker exec ci-postgres pg_isready -U admin1 -d order_db >/dev/null 2>&1; then
+              echo "Postgres container is ready"
+              break
+            fi
+            sleep 1
+          done
+
+          docker run -d --name ci-api --network ci-net -p 3000:3000 \
+            -e DATABASE_URL="postgresql://admin1:ci_test_pwd@ci-postgres:5432/order_db?schema=public" \
+            orders-api:ci
+
+          for i in $(seq 1 15); do
+            if curl -fsS http://localhost:3000/health | grep -q "HEALTHY"; then
+              echo "Smoke test passed: /health returned HEALTHY"
+              curl -s http://localhost:3000/health
+              exit 0
+            fi
+            echo "Waiting for API container ($i/15)..."
+            sleep 1
+          done
+
+          echo "Smoke test failed! Container logs:"
+          docker logs ci-api
+          exit 1
+
+      - name: Cleanup CI containers
+        if: always()
+        run: |
+          docker rm -f ci-api ci-postgres >/dev/null 2>&1 || true
+          docker network rm ci-net >/dev/null 2>&1 || true

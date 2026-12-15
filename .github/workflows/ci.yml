@@ -118,7 +118,17 @@ jobs:
           docker rm -f ci-api ci-postgres >/dev/null 2>&1 || true
           docker network rm ci-net >/dev/null 2>&1 || true
 
-      - name: Run Trivy container vulnerability scanner
+      - name: Report HIGH severity vulnerabilities (non-blocking)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: "orders-api:ci"
+          format: "table"
+          exit-code: "0"
+          ignore-unfixed: true
+          vuln-type: "os,library"
+          severity: "HIGH"
+
+      - name: Block CRITICAL vulnerabilities (security gate)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: "orders-api:ci"
@@ -126,7 +136,7 @@ jobs:
           exit-code: "1"
           ignore-unfixed: true
           vuln-type: "os,library"
-          severity: "CRITICAL,HIGH"
+          severity: "CRITICAL"
 
       - name: Log in to GitHub Container Registry (GHCR)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

@@ -1,7 +1,7 @@
 # ==========================================
 # STAGE 1: Builder (Compile TS + Prisma)
 # ==========================================
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 
 RUN apk add --no-cache openssl
 
@@ -19,7 +19,7 @@ RUN npm run build
 # ==========================================
 # STAGE 2: Production Runner (Slim & Secure)
 # ==========================================
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
 
 RUN apk add --no-cache openssl
 

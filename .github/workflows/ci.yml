@@ -55,9 +55,13 @@ jobs:
         run: npm test
 
   docker-build-and-smoke:
-    name: Docker Multi-Stage Build & Smoke Test
+    name: Docker Build, Smoke Test, Trivy Scan & GHCR Push
     runs-on: ubuntu-latest
     needs: build-and-test
+
+    permissions:
+      contents: read
+      packages: write
 
     steps:
       - name: Checkout repository
@@ -113,3 +117,31 @@ jobs:
         run: |
           docker rm -f ci-api ci-postgres >/dev/null 2>&1 || true
           docker network rm ci-net >/dev/null 2>&1 || true
+
+      - name: Run Trivy container vulnerability scanner
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: "orders-api:ci"
+          format: "table"
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: "os,library"
+          severity: "CRITICAL,HIGH"
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag and push Docker image to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          IMAGE_NAME=$(echo "ghcr.io/${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          docker tag orders-api:ci "${IMAGE_NAME}:latest"
+          docker tag orders-api:ci "${IMAGE_NAME}:${{ github.sha }}"
+          docker push "${IMAGE_NAME}:latest"
+          docker push "${IMAGE_NAME}:${{ github.sha }}"
+          echo "Published image: ${IMAGE_NAME}:latest"

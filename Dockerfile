@@ -26,6 +26,8 @@ RUN apk add --no-cache openssl
 WORKDIR /app
 
 ENV NODE_ENV=production
+# Patch bundled cross-spawn & tar CVEs inside base image's global npm
+RUN npm install -g npm@latest && npm cache clean --force
 
 COPY --from=builder --chown=node:node /app/package.json ./
 COPY --from=builder --chown=node:node /app/node_modules ./node_modules

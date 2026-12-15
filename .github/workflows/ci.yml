@@ -10,6 +10,7 @@ jobs:
   build-and-test:
     name: Build & Integration Tests (Postgres 17)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     services:
       postgres:
@@ -58,6 +59,7 @@ jobs:
     name: Docker Build, Smoke Test, Trivy Scan & GHCR Push
     runs-on: ubuntu-latest
     needs: build-and-test
+    timeout-minutes: 10
 
     permissions:
       contents: read
@@ -118,17 +120,8 @@ jobs:
           docker rm -f ci-api ci-postgres >/dev/null 2>&1 || true
           docker network rm ci-net >/dev/null 2>&1 || true
 
-      - name: Report HIGH severity vulnerabilities (non-blocking)
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: "orders-api:ci"
-          format: "table"
-          exit-code: "0"
-          ignore-unfixed: true
-          vuln-type: "os,library"
-          severity: "HIGH"
-
-      - name: Block CRITICAL vulnerabilities (security gate)
+      - name: Run Trivy container security gate (CRITICAL CVEs)
+        timeout-minutes: 5
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: "orders-api:ci"

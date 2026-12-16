@@ -23,7 +23,7 @@ const updateOrderStatusSchema = z.object({
 // Health check endpoint
 app.get("/health", (req: Request, res: Response) => {
   res.status(200).json({
-    status: "HEALTHY",
+    status: "BROKEN",
     service: "my-backend-api",
     timestamp: new Date().toISOString(),
   });

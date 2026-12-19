@@ -2,10 +2,11 @@ import "dotenv/config";
 import express, { NextFunction, Request, Response } from "express";
 import { z } from "zod";
 import { prisma } from "./db.js";
-
+import { createAuthRouter } from "./routes/auth.routes.js";
 export const app = express();
 
 app.use(express.json());
+app.use("/api/v1/auth", createAuthRouter(prisma));
 
 // Zod Validation Schemas
 const createOrderSchema = z.object({
